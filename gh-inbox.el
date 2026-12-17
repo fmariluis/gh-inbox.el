@@ -82,28 +82,42 @@ The organization, open state and issue type are supplied automatically."
         (string> (alist-get 'updatedAt a) (alist-get 'updatedAt b))
       (string< repo-a repo-b))))
 
+(defun gh-inbox--assignees (issue)
+  "Format the assignees of ISSUE, keeping full logins available on hover."
+  (if-let* ((users (alist-get 'assignees issue)))
+      (let ((names (mapconcat (lambda (user) (concat "@" (alist-get 'login user)))
+                              users ", ")))
+        (propertize (gh-inbox--styled (truncate-string-to-width names 20 nil nil "…")
+                                      'font-lock-string-face)
+                    'help-echo names))
+    (gh-inbox--styled "—" 'shadow)))
+
 (defun gh-inbox--render (issues &optional notice)
   "Display ISSUES as Magit sections, or NOTICE if the list is empty."
-  (let ((inhibit-read-only t)
-        (selected (magit-section-value-if 'gh-inbox-issue))
-        (width (cl-loop for issue in issues
-                        for repo = (alist-get 'repository issue)
-                        maximize (length (alist-get 'name repo))))
-        position)
+  (let* ((inhibit-read-only t)
+         (selected (magit-section-value-if 'gh-inbox-issue))
+         (sorted (sort issues :lessp #'gh-inbox--before-p))
+         (assignees (mapcar #'gh-inbox--assignees sorted))
+         (assignee-width (cl-loop for names in assignees maximize (string-width names)))
+         (repo-width (cl-loop for issue in issues
+                              for repo = (alist-get 'repository issue)
+                              maximize (length (alist-get 'name repo))))
+         position)
     (erase-buffer)
     (magit-insert-section (gh-inbox)
       (unless issues
         (insert (or notice "No matching open issues.") "\n"))
-      (dolist (issue (sort issues :lessp #'gh-inbox--before-p))
+      (dolist (issue sorted)
         (pcase-let* (((map repository number url title ('updatedAt updated)) issue)
                      (repo (alist-get 'name repository)))
           (when (equal url selected)
             (setq position (point)))
           (magit-insert-section (gh-inbox-issue url)
-            (insert (gh-inbox--styled (string-pad repo width)
+            (insert (gh-inbox--styled (string-pad repo repo-width)
                                       (gh-inbox--repo-face repo))
                     (gh-inbox--styled (format "  #%-6d " number) 'success)
                     (gh-inbox--styled (substring updated 0 10) 'shadow)
+                    "  " (truncate-string-to-width (pop assignees) assignee-width 0 ?\s)
                     "  " (replace-regexp-in-string "[\n\r\t]+" " " title) "\n")))))
     (goto-char (or position (point-min)))
     (set-buffer-modified-p nil)))
@@ -157,7 +171,7 @@ The organization, open state and issue type are supplied automatically."
                 "search" "issues" "--owner" gh-inbox--owner
                 "--state" "open" "--sort" "updated" "--order" "desc"
                 "--limit" (number-to-string gh-inbox--limit)
-                "--json" "repository,number,title,url,updatedAt" "--")
+                "--json" "repository,number,title,url,updatedAt,assignees" "--")
           (split-string-shell-command query)))
 
 (defun gh-inbox--search (query)

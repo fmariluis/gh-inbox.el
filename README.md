@@ -7,10 +7,13 @@ checkout, to see your first saved search.
 ```text
 example    label:security    3 open
 
-api       #184    2026-04-08  Rotate staging credentials
-api       #162    2026-04-02  Review dependency updates
-web       #27     2026-04-07  Document the reporting process
+api  #184    2026-04-08  @sam        Rotate staging credentials
+api  #162    2026-04-02  —           Review dependency updates
+web  #27     2026-04-07  @lee, @jo   Document the reporting process
 ```
+
+The assignee column shows GitHub logins or `—` for unassigned issues.
+Hover over a shortened list to see all assignees.
 
 ## Why gh-inbox?
 
