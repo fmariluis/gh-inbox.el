@@ -1,9 +1,8 @@
 # gh-inbox.el
 
-Browse open GitHub issues across an organization in a single Emacs buffer.
-Search with the GitHub CLI, move between issues with Magit keys, and press
-`RET` to read the discussion in Forge. Run it from any buffer, even outside
-a Git checkout.
+`gh-inbox` gives you a persistent Emacs buffer for open issues across a
+GitHub organization. Run `M-x gh-inbox` from any buffer, even outside a Git
+checkout, to see your first saved search.
 
 ```text
 example    label:security    3 open
@@ -13,10 +12,24 @@ api       #162    2026-04-02  Review dependency updates
 web       #27     2026-04-07  Document the reporting process
 ```
 
-Searches run asynchronously. The list shows up to 1,000 of the most recently
-updated results, sorted alphabetically by repository and then by latest
-update. Each repository keeps its color across searches. Refreshing keeps
-the selected issue in view if it still matches.
+## Why gh-inbox?
+
+[Forge](https://magit.vc/manual/forge/) lists issues across repositories it
+tracks. [consult-gh](https://github.com/armindarvish/consult-gh) lets you
+search GitHub and select a result in the minibuffer. `gh-inbox` is for
+working through a list over time. It queries GitHub directly with `gh` and
+keeps the results in a dedicated buffer for each organization.
+
+For example, you can triage open `security` issues across the organization,
+including those in repositories you haven't cloned or added to Forge.
+Move through the list with `n` and `p`, press `RET` to read a discussion in
+Forge, then return to the inbox and pick up where you left off. Press `g`
+to rerun the search. Your selection stays on the same issue if it still
+matches.
+
+Searches run asynchronously and return up to 1,000 of the most recently
+updated issues. Repositories appear alphabetically, with the newest updates
+first in each one. Each repository keeps its color across searches.
 
 ## Install
 
@@ -24,7 +37,7 @@ Use Emacs 30.1 or later with [Magit](https://magit.vc/),
 [Forge](https://magit.vc/manual/forge/) and the
 [GitHub CLI](https://cli.github.com/). Run `gh auth login` and make sure Emacs
 can find `gh` on `exec-path`. Forge uses its own GitHub credentials when
-opening issues. You can search repositories you haven't added to Forge.
+opening issues.
 
 With Magit and Forge installed, add this to your init file. Replace
 `example` with your organization, or omit the `:custom` section to be prompted.
