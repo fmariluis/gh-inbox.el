@@ -73,6 +73,22 @@
       (forward-line 1)
       (should (equal (gh-inbox--url) "https://github.com/example/Web/issues/1")))))
 
+(ert-deftest gh-inbox-test-refresh-status ()
+  (with-temp-buffer
+    (gh-inbox-mode)
+    (setq gh-inbox--owner "example")
+    (cl-letf (((symbol-function 'gh-inbox--gh) (lambda () "gh"))
+              ((symbol-function 'gh-inbox--run) #'ignore))
+      (dolist (period '(nil today yesterday))
+        (if period (gh-inbox-closed period) (gh-inbox-assigned))
+        (should (member "Searching…" header-line-format))
+        (gh-inbox--display (list (cons '(closedAt . "2026-01-01T15:00:00Z")
+                                       (gh-inbox-test--issue "api" 1 "12:00:00"))))
+        (let ((issue (gh-inbox--url)))
+          (call-interactively (key-binding (kbd "g")))
+          (should (member "Updating…" header-line-format))
+          (should (equal issue (gh-inbox--url))))))))
+
 (ert-deftest gh-inbox-test-assignees ()
   (with-temp-buffer
     (gh-inbox-mode)

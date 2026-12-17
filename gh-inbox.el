@@ -273,10 +273,11 @@ The package adds the open state, issue type and any configured organization."
 (defun gh-inbox--begin (query period)
   "Prepare the inbox for an open QUERY or a closed issue PERIOD."
   (gh-inbox--cancel)
-  (unless (and (equal query gh-inbox--query) (eq period gh-inbox--period))
-    (gh-inbox--render nil "Searching…"))
-  (setq gh-inbox--query query gh-inbox--period period)
-  (gh-inbox--header "Searching…"))
+  (if (and (equal query gh-inbox--query) (eq period gh-inbox--period))
+      (gh-inbox--header "Updating…")
+    (setq gh-inbox--query query gh-inbox--period period)
+    (gh-inbox--render nil "Searching…")
+    (gh-inbox--header "Searching…")))
 
 (defun gh-inbox--search (query)
   "Search open issues using QUERY, opening the list if necessary."
