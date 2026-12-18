@@ -1,9 +1,10 @@
 # gh-inbox.el
 
-`gh-inbox` gives you a persistent Emacs buffer for GitHub issues.
+`gh-inbox` gives you a persistent Emacs buffer for GitHub issues and pull requests.
 Run `M-x gh-inbox` from anywhere, even outside a Git checkout, to see
 open issues assigned to you across repositories. Press `c` to review
 issues you closed today, yesterday, or in the last seven days.
+Run `M-x gh-inbox-reviews` for your review queue, oldest PR first.
 
 ```text
 All repositories    assignee:@me    3 open
@@ -68,22 +69,52 @@ directly.
 
 | Key | Action |
 | --- | --- |
-| `n` / `p` | Move to the next or previous issue |
-| `RET` | Open the issue in Forge if available, otherwise in an external browser |
-| `o` | Open the issue in an external browser |
+| `n` / `p` | Move to the next or previous row |
+| `RET` | Open the issue or PR in Forge if available, otherwise in an external browser |
+| `o` | Open the issue or PR in an external browser |
 | `g` | Refresh the results |
-| `s` | Choose a saved search |
+| `r` | Show PRs requesting your review, oldest first |
+| `P` | Choose a PR view or recent activity |
+| `i` | Return to the default issue search |
+| `s` | Choose a saved issue search |
 | `a` | Show issues assigned to you |
-| `c` | Choose Today, Yesterday, or Last 7 days for issues you closed |
-| `l` | Search by label |
+| `c` | Choose a period for issues you closed or for PR activity |
+| `l` | Search issues by label |
 | `/` | Edit the query or clear it to see all open issues |
 | `q` | Quit the list |
 
+## Pull requests
+
+Press `r` or run `M-x gh-inbox-reviews` to see open PRs requesting your review.
+The queue uses GitHub's [review-requested filter](https://docs.github.com/en/search-github/searching-on-github/searching-issues-and-pull-requests#search-by-pull-request-review-status-and-reviewer),
+which also includes requests to your teams. It always sorts by PR creation
+time, oldest first across repositories. New commits leave a PR in place.
+
+Press `P` or run `M-x gh-inbox-prs` to choose the review queue, your open PRs,
+drafts, PRs waiting for review, changes requested, approvals, or recent activity.
+“Waiting for review” shows your open, non-draft PRs with no review yet or
+a required review outstanding. Other open views use the last update date.
+Rows show the current PR state or review decision and the author.
+
+In a PR view, press `c` or run `M-x gh-inbox-pr-activity`. Choose an activity
+and then Today, Yesterday, or Last 7 days (including today) in local time.
+
+| Activity | What counts |
+| --- | --- |
+| Opened by me | PRs you created during the period, including ones since closed or merged |
+| Merged by me | PRs you merged during the period, whoever wrote them |
+| My PRs merged | PRs you authored that were merged during the period by anyone |
+| My PRs closed unmerged | Your PRs closed during the period that remain closed without a merge |
+
+The date column follows the selected activity. Press `g` to refresh the same
+view and recalculate the dates. “Merged by me” checks GitHub's merge actor
+and uses the same global search scopes as closed issues below.
+
 ## Closed by me
 
-Press `c` or run `M-x gh-inbox-closed` from any buffer. The view keeps the
-inbox's repository scope and archive setting. It replaces the open search,
-so a label or assignee filter won't hide other issues you closed.
+Press `c` in an issue view or run `M-x gh-inbox-closed` to choose a period.
+The view keeps the inbox's repository scope and archive setting. It replaces
+the open search, so a label or assignee filter won't hide other issues you closed.
 
 The periods follow your local calendar. Last 7 days includes today and the
 previous six dates. The date column and sort order use the closure time.
@@ -120,7 +151,7 @@ Customize these options and press `g` to refresh.
 | --- | --- | --- |
 | `gh-inbox-include-archived` | `nil` | Set to `t` to include archived repositories |
 | `gh-inbox-sort-order` | `'repository` | Use `'updated` for newest updates or closures first across repositories |
-| `gh-inbox-assignee-width` | `20` | Set a maximum column width or use `0` to hide it |
+| `gh-inbox-assignee-width` | `20` | Limit the issue assignee or PR author column, or use `0` to hide it |
 
 ## Saved searches
 
@@ -139,7 +170,7 @@ current scope. Quote labels that contain spaces.
 ## Tests
 
 From the project root, run the ERT tests with the dependencies installed.
-They use synthetic issues and make no network requests.
+They use synthetic issues and pull requests and make no network requests.
 
 ```sh
 emacs -Q --batch -L . --eval '(package-initialize)' \
